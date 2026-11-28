@@ -319,3 +319,18 @@ a.fan-card:hover{transform:translateY(-4px) rotate(-.4deg)}
 .burst{position:fixed;z-index:300;pointer-events:none;width:0;height:0}
 .burst i{position:absolute;left:0;top:0;font-style:normal;color:#ff7a9a;font-size:18px;transform:translate(-50%,-50%);animation:burst 1.1s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes burst{to{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(calc(-1 * var(--a))) scale(.6);opacity:0}}
+
+/* ---------- ปฏิทิน: ไอคอนกิจกรรม + เน้นช่องวัน (ใช้ทั้งหน้าเว็บและตัวอย่างในหลังบ้าน) ---------- */
+.evi{width:1em;height:1em;flex:none;display:block}
+.ev-ic{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;color:var(--ic,var(--aqua));font-size:15px;line-height:1;vertical-align:-2px}
+.ev-ic.live{color:#fff;background:#E5243B;padding:2px 6px 2px 4px;border-radius:999px;font:700 10px/1 var(--f-body);letter-spacing:.06em;box-shadow:0 0 10px -2px rgba(229,36,59,.85)}
+.ev-ic.live .evi{font-size:12px}
+.ev-ic.live .evi circle{transform-box:fill-box;transform-origin:center;animation:evLive 1.3s ease-in-out infinite}
+@keyframes evLive{50%{opacity:.3;transform:scale(.7)}}
+/* เรืองแสงรอบกรอบ: วงแหวนนิ่ง + แสงฟุ้งด้านนอกที่หายใจเข้าออก (อนิเมชันแค่ opacity จึงไม่หน่วงเครื่อง) */
+.hl-glow{position:relative;z-index:1;border-color:var(--hc)!important;box-shadow:0 0 0 1px var(--hc),inset 0 0 14px -6px var(--hc)!important}
+.hl-glow::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 18px 1px color-mix(in srgb,var(--hc) 80%,transparent),0 0 4px 0 var(--hc);opacity:.55;animation:hlGlow 2.6s ease-in-out infinite}
+@keyframes hlGlow{50%{opacity:1}}
+/* เปลี่ยนสีพื้นหลังช่อง */
+.hl-fill{background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 46%,#04161B),color-mix(in srgb,var(--hc) 20%,#04161B))!important;border-color:color-mix(in srgb,var(--hc) 55%,transparent)}
+.hl-fill .ev-ic:not(.live){color:var(--ink)}
