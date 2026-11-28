@@ -731,11 +731,49 @@
     if (!reduce) { raf = requestAnimationFrame(loop); document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(loop); }); }
   }
 
+  /* ---------- ปฏิทิน: ไอคอนกิจกรรม + การเน้นช่องวัน ----------
+     เพิ่มไอคอนใหม่: เติมบรรทัดใน EV_ICONS  [ชื่อที่แสดงในหลังบ้าน, path ของ SVG ขนาด 24×24 แบบเส้น] */
+  const EV_ICONS = {
+    live: ["ไลฟ์สด", '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>'],
+    tv: ["ออกอากาศ / EP ใหม่", '<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="m8 3.5 4 4 4-4"/>'],
+    video: ["คลิป / MV", '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor"/>'],
+    mic: ["ร้องเพลง / ไมค์", '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'],
+    music: ["ปล่อยเพลง", '<path d="M9 18V6l11-2.5v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>'],
+    star: ["สำคัญ / ไฮไลต์", '<path d="m12 3.2 2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6-4.4-4.2 6-.9z"/>'],
+    vote: ["โหวต", '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>'],
+    trophy: ["ประกาศผล / รางวัล", '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11M17 6h3v1.5a3.5 3.5 0 0 1-3.4 3.5M12 14v3.5M8 20.5h8M9.5 17.5h5v3h-5z"/>'],
+    clock: ["Deadline", '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
+    megaphone: ["ประกาศ", '<path d="M3.5 10v4a1 1 0 0 0 1 1H7l7.5 4.5v-15L7 9H4.5a1 1 0 0 0-1 1z"/><path d="M17.8 9.4a3.6 3.6 0 0 1 0 5.2M20.3 6.9a7.2 7.2 0 0 1 0 10.2"/>'],
+    heart: ["แฟนคลับ", '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'],
+    camera: ["ปล่อยรูป / ถ่ายภาพ", '<path d="M3.5 8.5h3.2l1.8-2.8h7l1.8 2.8h3.2V19h-17z"/><circle cx="12" cy="13.5" r="3.3"/>'],
+    gift: ["ของรางวัล / กิจกรรมพิเศษ", '<rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 9.5h18M12 9.5V20M12 9.5C10.5 5 7 4.5 7 7s3 2.5 5 2.5zM12 9.5c1.5-4.5 5-5 5-2.5s-3 2.5-5 2.5z"/>'],
+    cake: ["วันเกิด", '<path d="M4.5 20.5h15V13a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2z"/><path d="M4.5 15.5c2.5 1.6 5 1.6 7.5 0s5-1.6 7.5 0M12 11V7.8"/><path d="M12 3.6c1 1.1 1 2.3 0 2.9-1-.6-1-1.8 0-2.9z" fill="currentColor"/>'],
+    moon: ["CELESTIAL", '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>']
+  };
+  const HL_MODES = [["", "ไม่เน้น"], ["glow", "เรืองแสงรอบกรอบ"], ["fill", "เปลี่ยนสีพื้นหลังช่อง"], ["both", "เรืองแสง + เปลี่ยนสีพื้นหลัง"]];
+  const isHex = c => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(c || "").trim());
+  function evIcon(key) {
+    const d = EV_ICONS[key]; if (!d) return "";
+    return '<svg class="evi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d[1] + "</svg>";
+  }
+  // ป้ายไอคอนบนช่องวัน/รายการ — ไลฟ์สดเป็นป้ายแดง "LIVE" จุดกะพริบ ไอคอนอื่นใช้สีของกิจกรรม
+  function evBadge(key, color) {
+    const d = EV_ICONS[key]; if (!d) return "";
+    if (key === "live") return '<span class="ev-ic live" title="ไลฟ์สด">' + evIcon(key) + "<b>LIVE</b></span>";
+    return '<span class="ev-ic" title="' + attr(d[0]) + '"' + (isHex(color) ? ' style="--ic:' + attr(color) + '"' : "") + ">" + evIcon(key) + "</span>";
+  }
+  // การเน้นของกิจกรรม: { glow, fill, color } หรือ null ถ้าไม่เน้น (สีเว้นว่าง = ใช้สีประเภทกิจกรรม)
+  function evHl(e, catColor) {
+    const m = e && e.highlight; if (!m || !HL_MODES.some(x => x[0] === m)) return null;
+    return { glow: m === "glow" || m === "both", fill: m === "fill" || m === "both", color: isHex(e.hlColor) ? String(e.hlColor).trim() : isHex(catColor) ? catColor : "#86DDE4" };
+  }
+
   /* ---------- export ---------- */
   window.Celestial = {
     CFG, LIVE, SERVER_VERSION, API, Fan, Store, $, $$, esc, attr, uid, qs, byOrder, num, fmtNum, TH_M, TH_MS, TH_D, parseISO, iso, fmtDate, fmtRange, bkkToday, msToBkkMidnight, fmtClock,
     toast, modal, closeModal, portrait, photoSrc, proxyImg, code, traineeCard, openProfile, rankedRounds, rankIn, latestRank, STATUS, imgUrl, driveImgId, audioUrl, driveId, loadAudio, initials, renderAcct, sha256, COLLECTIONS, hashStr,
-    THEMES, DEFAULT_LEVELS, fanLevels, levelOf, fanCard, avatarHtml, levelLadder
+    THEMES, DEFAULT_LEVELS, fanLevels, levelOf, fanCard, avatarHtml, levelLadder,
+    EV_ICONS, HL_MODES, evIcon, evBadge, evHl
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initChrome); else initChrome();
 })();
