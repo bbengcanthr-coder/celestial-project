@@ -219,6 +219,15 @@ ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;
 @media (max-width:700px){.cal-day{min-height:58px;padding:6px 4px;align-items:center}.cal-day .ev-pill,.cal-day .ev-more{display:none}.cal-day .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.cal-head h2{font-size:20px;min-width:0}}
 .cal-day .dots{display:none}
 .cal-day .dots i{width:6px;height:6px;border-radius:50%;background:var(--ec)}
+/* ไอคอนกิจกรรมมุมขวาบนของช่อง + การเน้นช่อง (คลาส hl-glow / hl-fill อยู่ใน site.css) */
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:20px}
+.cal-top .ics{display:flex;align-items:center;gap:4px}
+.cal-day.today.hl-glow{box-shadow:0 0 0 1px var(--hc),inset 0 0 0 2px var(--rose)!important}
+.cal-day.hl-fill .n{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.ag-item.hl{margin-inline:-10px;padding-inline:10px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 16%,transparent),transparent 75%);box-shadow:inset 3px 0 0 var(--hc)}
+.ag-item.hl>i{box-shadow:0 0 0 3px color-mix(in srgb,var(--hc) 30%,transparent),0 0 10px var(--hc)}
+.ag-item .ev-ic{margin-right:2px}
+@media (max-width:700px){.cal-top{flex-direction:column;justify-content:flex-start;gap:3px;min-height:0}.cal-top .ics{gap:2px}.cal-top .ics>:nth-child(n+3){display:none}.cal-day .ev-ic{font-size:12px}.cal-day .ev-ic.live{padding:2px}.cal-day .ev-ic.live b{display:none}.cal-day .ev-ic.live .evi{font-size:11px}}
 
 /* ============ RULES ============ */
 .rules-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
