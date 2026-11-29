@@ -219,15 +219,6 @@ ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;
 @media (max-width:700px){.cal-day{min-height:58px;padding:6px 4px;align-items:center}.cal-day .ev-pill,.cal-day .ev-more{display:none}.cal-day .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.cal-head h2{font-size:20px;min-width:0}}
 .cal-day .dots{display:none}
 .cal-day .dots i{width:6px;height:6px;border-radius:50%;background:var(--ec)}
-/* ไอคอนกิจกรรมมุมขวาบนของช่อง + การเน้นช่อง (คลาส hl-glow / hl-fill อยู่ใน site.css) */
-.cal-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:20px}
-.cal-top .ics{display:flex;align-items:center;gap:4px}
-.cal-day.today.hl-glow{box-shadow:0 0 0 1px var(--hc),inset 0 0 0 2px var(--rose)!important}
-.cal-day.hl-fill .n{text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.ag-item.hl{margin-inline:-10px;padding-inline:10px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 16%,transparent),transparent 75%);box-shadow:inset 3px 0 0 var(--hc)}
-.ag-item.hl>i{box-shadow:0 0 0 3px color-mix(in srgb,var(--hc) 30%,transparent),0 0 10px var(--hc)}
-.ag-item .ev-ic{margin-right:2px}
-@media (max-width:700px){.cal-top{flex-direction:column;justify-content:flex-start;gap:3px;min-height:0}.cal-top .ics{gap:2px}.cal-top .ics>:nth-child(n+3){display:none}.cal-day .ev-ic{font-size:12px}.cal-day .ev-ic.live{padding:2px}.cal-day .ev-ic.live b{display:none}.cal-day .ev-ic.live .evi{font-size:11px}}
 
 /* ============ RULES ============ */
 .rules-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
@@ -315,13 +306,19 @@ body.landing{min-height:100vh;min-height:100dvh;background:#020b0e}
 .gx-core{animation-duration:120s;mix-blend-mode:screen}
 @keyframes gx-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.gx-layer{animation:none}}
+/* WebGL galaxy (js/galaxy.js): one full-screen canvas, projection done in the shader */
+.gx-wrap.gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none}
+.galaxy canvas.gx-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* tint the nebula photo toward the current cover's colours (opacity 0 = original look) */
+.gx-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color;opacity:var(--gx-tint-o,0);
+  background:radial-gradient(70% 60% at 50% 44%,rgb(var(--gx-tint-a,196,53,86)),rgb(var(--gx-tint-b,25,112,116)) 115%)}
 .ld-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px)}
 .ld-brand{display:flex;align-items:center;gap:12px;color:var(--ink);font:600 13px/1.3 var(--f-body);letter-spacing:.2em;text-decoration:none!important}
 .ld-brand img{height:40px;width:auto}
 .ld-stage{position:relative;display:grid;justify-items:center;text-align:center;padding:0 max(4vw,16px);overflow-x:clip}
 .ld-moon{position:relative;width:min(560px,86vw);aspect-ratio:1;margin-top:-10px;display:grid;place-items:center}
 .ld-moon>img{position:absolute;inset:0;width:100%;height:100%;animation:moonrise 1.6s cubic-bezier(.2,.7,.2,1) both}
-.ld-moon .ring{position:absolute;left:-14%;right:-14%;top:42%;height:26%;border:1.5px solid rgba(249,204,203,.45);border-radius:50%;transform:rotate(-10deg)}
+.ld-moon .ring{position:absolute;left:-14%;right:-14%;top:42%;height:26%;border:1.5px solid rgba(var(--gx-ring,249,204,203),.45);border-radius:50%;transform:rotate(-10deg) scale(var(--gx-ring-s,1))}
 .ld-name{position:relative;display:grid;gap:4px;justify-items:center;padding:0 6%}
 .ld-name small{font:600 12px/1.2 var(--f-body);letter-spacing:.3em;color:var(--wine)}
 .ld-name h1{margin:0;font:italic 700 clamp(46px,10vw,104px)/.95 var(--f-display);color:var(--wine);letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.35)}
