@@ -2,6 +2,9 @@
 {
   const C = window.Celestial, { $, $$, esc, attr } = C;
   const audio = $("#audio"); let DATA = null, winner = null, list = [], idx = 0, seeking = false;
+  // กาแลคซีพื้นหลัง (js/galaxy.js) ฟังเพลงจาก <audio> ตัวนี้ และเปลี่ยนสีตามปกเพลง
+  const GX = window.CelestialGalaxy || null; if (GX) GX.attach(audio);
+  const coverSrc = t => C.imgUrl(t && t.cover) || C.imgUrl(winner && winner.cover) || "";
   const PLAY = '<path d="M7 4v16l13-8z"/>', PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
   // เสียงเงียบสั้น ๆ ใช้ "ปลดล็อก" เครื่องเล่นตอนแตะปุ่ม (Safari/iPhone ไม่ยอมให้เล่นเองหลังรอโหลดไฟล์จาก Drive)
   const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
@@ -33,17 +36,18 @@
     document.title = (winner ? winner.name + " — " : "") + "THE CELESTIAL : PROJECT";
   }
   function coverHtml(t) {
-    const src = C.imgUrl(t && t.cover) || C.imgUrl(winner && winner.cover);
+    const src = coverSrc(t);
     return src ? '<img class="c" src="' + attr(src) + '" alt="">' : '<div class="cv-art"><img src="assets/img/emblem.png" alt=""><b>' + esc(t ? t.title : "") + "</b></div>";
   }
   function renderTracks() {
     $("#tracks").innerHTML = list.map((t, i) => '<li><button type="button" data-i="' + i + '"' + (i === idx ? ' class="on" aria-current="true"' : "") + '><span class="i">' + (i + 1) + "</span><span><strong>" + esc(t.title) + "</strong><small>" + esc(t.artist || "") + '</small></span><span class="tag">' + (t.audio ? "" : t.youtube ? "YouTube" : "เร็ว ๆ นี้") + "</span></button></li>").join("") || '<li class="muted" style="padding:12px">ยังไม่มีเพลงในเพลย์ลิสต์</li>';
   }
   function load(i, play) {
-    if (!list.length) { $("#tTitle").textContent = "ยังไม่มีเพลง"; $("#cover").innerHTML = coverHtml(null); return; }
+    if (!list.length) { $("#tTitle").textContent = "ยังไม่มีเพลง"; $("#cover").innerHTML = coverHtml(null); if (GX) GX.setTrack({ cover: coverSrc(null) }); return; }
     idx = (i + list.length) % list.length; const t = list[idx];
     $("#tTitle").textContent = t.title; $("#tArtist").textContent = t.artist || ""; $("#tNote").textContent = t.note || "";
     $("#cover").innerHTML = coverHtml(t);
+    if (GX) GX.setTrack({ cover: coverSrc(t), title: t.title });
     const yt = $("#pYt"); yt.classList.toggle("hide", !t.youtube); if (t.youtube) yt.href = t.youtube;
     audio.pause(); loadTok++; setBusy(false);
     // ลิงก์ Drive ยังไม่ใส่ src — จะดึงไฟล์ตอนกดเล่น (ดู ensureSrc)
